@@ -1,0 +1,18 @@
+name: Build Windows app
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install pyinstaller pypdf huggingface_hub
+          pip install "libra-tts[onnx,ja] @ https://github.com/ekambrar100/Libra-TTS/archive/refs/heads/main.zip"
+          pyinstaller --noconfirm --windowed --name AudiobookFactory --collect-all libra_tts --collect-all onnxruntime app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AudiobookFactory
+          path: dist/AudiobookFactory
